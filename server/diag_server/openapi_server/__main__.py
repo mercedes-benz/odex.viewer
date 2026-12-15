@@ -12,14 +12,19 @@ from connexion.middleware import MiddlewarePosition
 from diag_server import const
 from diag_server.globals import logger
 from diag_server.openapi_server import api_jsonifier
-from flask import Response, request, send_file, send_from_directory
+from flask import Response, abort, request, send_file, send_from_directory
 from starlette.middleware.cors import CORSMiddleware
+from werkzeug.security import safe_join
 
 frontend_path_rel = ''
 
 DEFAULT_PKG_UI_STATIC_EXPORT_PATH = os.path.join(os.path.dirname(__file__), 'frontend')
 
 def frontend(path: str | None = None) -> Response:
+    # refuse paths like ../../x that would leave the frontend directory
+    if path and safe_join('frontend', path) is None:
+        abort(404)
+
     _, ext = os.path.splitext(path) if path else (None, None)
 
     # Workaround to handle RSC (React Server Components) requests correctly in the static export of the frontend
