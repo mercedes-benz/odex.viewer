@@ -61,7 +61,7 @@ def create_app() -> FlaskApp:
     app = connexion.App(__name__, specification_dir='./openapi/', validate_responses=False)
 
     # Check if the resolved or default frontend export path does exist, if not look for "frontend" directory within the server folder, i.e., DEFAULT_UI_STATIC_PATH
-    if not os.path.isdir(const.DEFAULT_DEV_UI_STATIC_EXPORT_PATH) or const.DIAG_UI_STATIC_EXPORT_PATH is None:
+    if const.DIAG_UI_STATIC_EXPORT_PATH is None or not os.path.isdir(const.DIAG_UI_STATIC_EXPORT_PATH):
         logger.debug("The configured frontend export path does not exist: %s. Instead the default 'frontend' directory within the server folder is used.",
                 const.DIAG_UI_STATIC_EXPORT_PATH)
 
