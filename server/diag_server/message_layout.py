@@ -217,10 +217,7 @@ def _dop_trace(state: _LayoutDecodeState, dop: DopBase) -> _ParameterTrace:
         if isinstance(frame.dop, Multiplexer):
             if dop is frame.dop.switch_key.dop:
                 return _new_trace(state, dop, '$switch_key', 'Switch key', 'switch_key', dop)
-            selected = next((
-                case for case in frame.dop.cases
-                if frame.dop._get_case_limits(case)[0] <= frame.key_value <= frame.dop._get_case_limits(case)[1]
-            ), frame.dop.default_case)
+            selected = next((case for case in frame.dop.cases if case.applies(frame.key_value)), frame.dop.default_case)
             if selected is not None:
                 return _new_trace(state, dop, selected.short_name, selected.short_name, 'case', dop, frame.key_path)
         if isinstance(frame.dop, EnvironmentDataDescription):
